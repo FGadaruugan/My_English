@@ -1,173 +1,126 @@
 <!DOCTYPE html>
 <html lang="mn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101827">
-<title>My English Cards</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827">
+<title>My English — Vocabulary Trainer</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:20px;background:#101827;color:#f8fafc;font-family:Arial,sans-serif}
-.container{max-width:520px;margin:auto}
-h1{text-align:center;color:#60a5fa;margin:8px 0 22px}
-.panel{background:#1e293b;padding:18px;border-radius:16px;margin-bottom:16px}
-input{width:100%;padding:14px;margin:7px 0;border:1px solid #475569;border-radius:10px;background:#0f172a;color:white;font-size:16px}
-button{padding:12px;border:0;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
-.add{width:100%;background:#3b82f6;color:white;margin-top:8px}
-.card{min-height:190px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;border:1px solid #334155;border-radius:14px;padding:18px}
-.card h2{font-size:30px;overflow-wrap:anywhere;margin:12px 0}
-.card p{color:#94a3b8;margin:4px}
-.answer{color:#4ade80!important;font-size:24px}
-.row{display:flex;gap:10px;margin-top:12px}
-.row button{flex:1;background:#334155;color:white}
-.delete{background:#dc2626!important}
-.tools button{flex:1;background:#334155;color:white}
-.info{text-align:center;color:#94a3b8;font-size:14px}
-@media(max-width:380px){body{padding:12px}.panel{padding:14px}.card h2{font-size:26px}}
-</style>
-</head>
-<body>
-<div class="container">
-<h1>📚 My English Cards</h1>
-<section class="panel">
-<h3>Шинэ карт нэмэх</h3>
-<input id="english" placeholder="English word" autocomplete="off">
-<input id="mongolian" placeholder="Монгол утга" autocomplete="off">
-<button class="add" id="addBtn">＋ Карт нэмэх</button>
-</section>
-<section class="panel">
-<p class="info" id="counter">0 / 0</p>
-<div class="card" id="flashcard" role="button" tabindex="0" aria-label="Хариуг харуулах">
-<p id="hint">Эхлээд шинэ карт нэмээрэй</p>
-<h2 id="word">Карт байхгүй</h2>
-<p id="meaning"></p>
+:root{--bg:#0b1220;--panel:#151f32;--panel2:#1d2a40;--line:#2b3b55;--txt:#f4f7fb;--muted:#9aabc2;--blue:#60a5fa;--green:#34d399;--red:#fb7185;--gold:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172844 0,#0b1220 55%);color:var(--txt);font:15px system-ui,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:900px;margin:auto;padding:18px 14px 50px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}h1{font-size:25px;margin:0;color:#bfdbfe}h2{font-size:19px;margin:0 0 14px}h3{font-size:16px;margin:0 0 10px}.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:5px 0 13px;scrollbar-width:none}.tab{white-space:nowrap;background:var(--panel2);color:var(--muted);border:1px solid var(--line);padding:10px 13px;border-radius:11px;font-weight:700}.tab.active{background:#1d4ed8;color:white;border-color:#3b82f6}
+.panel{background:linear-gradient(145deg,#172338,#121c2e);border:1px solid var(--line);border-radius:17px;padding:17px;margin-bottom:13px;box-shadow:0 8px 25px #0002}
+input,select{width:100%;background:#0d1728;color:var(--txt);border:1px solid #34445e;border-radius:10px;padding:12px;font-size:15px;min-width:0}label{display:block;color:var(--muted);font-size:12px;margin:0 0 5px}.field{min-width:0}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fields.three{grid-template-columns:1fr 1fr 1fr}
+button{border:0;border-radius:10px;padding:11px 13px;font-weight:750;font-size:14px;cursor:pointer;background:#2b3b55;color:white}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:#2563eb;color:white}.success{background:#047857;color:white}.danger{background:#9f1239;color:white}.ghost{background:#26364e}.gold{background:#92400e;color:#ffedb5}.wide{width:100%;margin-top:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions>*{flex:1}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:13px}.stat{background:#111d30;border:1px solid var(--line);border-radius:13px;padding:12px;text-align:center}.stat strong{display:block;font-size:22px;color:#bfdbfe}.stat span{font-size:11px;color:var(--muted)}
+.flash{min-height:220px;border:1px solid #3b5273;border-radius:15px;background:linear-gradient(145deg,#1d3150,#15243a);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;cursor:pointer;position:relative}.flash .word{font-size:clamp(27px,7vw,42px);font-weight:850;overflow-wrap:anywhere}.flash .meaning{font-size:23px;color:var(--green);font-weight:750;margin-top:14px}.flash .hint{font-size:12px;color:var(--muted);margin-top:8px}.pill{display:inline-block;border-radius:99px;padding:4px 9px;background:#263b5b;color:#bfdbfe;font-size:11px;margin:3px}
+.list{display:grid;gap:8px}.item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#101b2d;border:1px solid var(--line);border-radius:11px;padding:10px}.item .words{min-width:0;overflow-wrap:anywhere}.item small{display:block;color:var(--muted);margin-top:3px}.item button{padding:8px 10px}
+.hidden{display:none!important}.muted{color:var(--muted)}.center{text-align:center}.progress{height:8px;background:#0b1423;border-radius:99px;overflow:hidden;margin:9px 0}.progress i{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#34d399);width:0}
+.choice{display:block;width:100%;text-align:left;margin:8px 0;background:#22334d;border:1px solid #3b4f6d}.choice.correct{background:#065f46;border-color:#34d399}.choice.wrong{background:#881337;border-color:#fb7185}
+small.note{font-size:12px;color:var(--muted);line-height:1.5}
+@media(max-width:560px){.wrap{padding:14px 11px 35px}header{align-items:flex-start}.stats{grid-template-columns:repeat(2,1fr)}.fields,.fields.three{grid-template-columns:1fr 1fr}.panel{padding:14px}.tab{padding:9px 11px}.item{align-items:flex-start}}
+</style></head>
+<body><main class="wrap">
+<header><div><h1>📚 My English</h1><div class="sub">Үгээ цээжил. Ахицaa хяна. Өдөр бүр сайжир.</div></div><button class="ghost" id="themeBtn" title="Загвар">🌙</button></header>
+<div class="stats">
+<div class="stat"><strong id="sTotal">0</strong><span>Нийт үг</span></div><div class="stat"><strong id="sLearned">0</strong><span>Сурсан</span></div><div class="stat"><strong id="sDue">0</strong><span>Давтах</span></div><div class="stat"><strong id="sStreak">0</strong><span>Өнөөдрийн давталт</span></div>
 </div>
-<div class="row">
-<button id="prevBtn">← Өмнөх</button>
-<button id="nextBtn">Дараах →</button>
+<nav class="tabs">
+<button class="tab active" data-tab="study">🃏 Карт</button><button class="tab" data-tab="manage">✍️ Үг нэмэх</button><button class="tab" data-tab="quiz">🎯 Тест</button><button class="tab" data-tab="progress">📈 Ахиц</button><button class="tab" data-tab="backup">💾 Нөөц</button>
+</nav>
+<section id="study" class="view">
+<div class="panel">
+<div class="fields"><div class="field"><label>Ангилал</label><select id="studyCategory"><option value="all">Бүх ангилал</option></select></div><div class="field"><label>Хайх</label><input id="studySearch" placeholder="Үг хайх..."></div></div>
+<div class="actions"><button id="shuffleBtn" class="ghost">🔀 Холих</button><button id="dueBtn" class="gold">⏰ Давтах үгс</button><button id="favOnlyBtn" class="ghost">☆ Дуртай</button></div>
 </div>
-<div class="row">
-<button class="delete" id="deleteBtn">🗑 Устгах</button>
+<div class="panel">
+<div class="center muted" id="cardCount">0 / 0</div>
+<div class="flash" id="flashcard" tabindex="0"><span class="pill" id="cardCategory">Ерөнхий</span><div class="word" id="cardWord">Карт байхгүй</div><div class="meaning hidden" id="cardMeaning"></div><div class="hint" id="cardHint">Үг нэмэх хэсгээс картаа үүсгээрэй</div></div>
+<div class="actions"><button id="prevBtn">← Өмнөх</button><button class="primary" id="flipBtn">Хариу харах</button><button id="nextBtn">Дараах →</button></div>
+<div class="actions"><button id="speakBtn">🔊 Дуудлага</button><button id="favoriteBtn">☆ Дуртай</button><button id="editCurrentBtn">✏️ Засах</button></div>
+<div class="actions"><button class="danger" id="againBtn">Дахин давтах</button><button class="success" id="knownBtn">Мэднэ ✓</button></div>
 </div>
 </section>
-<section class="panel">
-<h3>Картын нөөц</h3>
-<p class="info" id="total">Нийт: 0 карт</p>
-<div class="row tools">
-<button id="exportBtn">⬇ Нөөцлөх</button>
-<button id="importBtn">⬆ Оруулах</button>
-</div>
-<input type="file" id="fileInput" accept=".json,application/json" hidden>
-<p class="info">Картууд энэ браузер дээр автоматаар хадгалагдана.</p>
+<section id="manage" class="view hidden">
+<div class="panel"><h2 id="formTitle">Шинэ үг нэмэх</h2><div class="fields">
+<div class="field"><label>Англи үг</label><input id="english" placeholder="e.g. Apple"></div><div class="field"><label>Монгол утга</label><input id="mongolian" placeholder="Жишээ: Алим"></div>
+<div class="field"><label>Ангилал</label><input id="category" list="categoryOptions" placeholder="Ерөнхий"><datalist id="categoryOptions"></datalist></div><div class="field"><label>Тэмдэглэл (заавал биш)</label><input id="note" placeholder="Жишээ өгүүлбэр..."></div>
+</div><div class="actions"><button class="primary" id="saveCardBtn">＋ Карт хадгалах</button><button class="ghost hidden" id="cancelEditBtn">Болих</button></div></div>
+<div class="panel"><h2>Миний үгс</h2><input id="manageSearch" placeholder="Үг, утга, ангиллаар хайх..."><div class="list" id="wordList" style="margin-top:10px"></div></div>
 </section>
-</div>
+<section id="quiz" class="view hidden">
+<div class="panel" id="quizSetup"><h2>Тестийн тохиргоо</h2><div class="fields three">
+<div class="field"><label>Тестийн төрөл</label><select id="quizMode"><option value="choice">Сонгох тест</option><option value="typed">Бичиж хариулах</option></select></div>
+<div class="field"><label>Асуултын тоо</label><select id="quizAmount"><option>5</option><option selected>10</option><option>20</option><option>Бүгд</option></select></div>
+<div class="field"><label>Хугацаа</label><select id="quizTimed"><option value="0">Хугацаагүй</option><option value="30">30 секунд</option><option value="60">1 минут</option><option value="120">2 минут</option></select></div>
+</div><div class="field" style="margin-top:10px"><label>Ангилал</label><select id="quizCategory"><option value="all">Бүх ангилал</option></select></div><button class="primary wide" id="startQuiz">Тест эхлүүлэх →</button></div>
+<div class="panel hidden" id="quizPlay"><div class="muted" id="quizMeta"></div><div class="progress"><i id="quizProgress"></i></div><h2 id="quizQuestion" class="center" style="font-size:30px;margin:25px 0"></h2><div id="quizAnswers"></div><div id="typedArea" class="hidden"><input id="typedAnswer" placeholder="Хариугаа бич..."><button class="primary wide" id="checkTyped">Шалгах</button></div><p class="center" id="quizFeedback"></p><button class="primary wide hidden" id="nextQuestion">Дараагийн асуулт →</button><p class="center muted" id="quizTimer"></p><button class="ghost wide" id="quitQuiz">Тест дуусгах</button></div>
+<div class="panel hidden center" id="quizResult"><h2>Тест дууслаа 🎉</h2><div style="font-size:40px;font-weight:850;color:var(--green)" id="quizScore">0%</div><p id="quizSummary" class="muted"></p><button class="primary wide" id="retryQuiz">Дахин тестлэх</button></div>
+</section>
+<section id="progress" class="view hidden">
+<div class="panel"><h2>Өдөр тутмын зорилго</h2><div class="fields"><div class="field"><label>Өдөрт давтах үг</label><input id="dailyGoal" type="number" min="1" max="200" value="10"></div><div class="field"><label>Өнөөдрийн явц</label><div style="padding:12px 0;font-size:20px;font-weight:800" id="goalText">0 / 10</div></div></div><div class="progress"><i id="goalBar"></i></div></div>
+<div class="panel"><h2>Суралцах статистик</h2><div class="fields"><div><label>Нийт давтсан</label><strong id="pReviews">0</strong></div><div><label>Мэддэг болсон</label><strong id="pKnown">0</strong></div><div><label>Дахин давтах</label><strong id="pAgain">0</strong></div><div><label>Тестийн дундаж</label><strong id="pAverage">—</strong></div></div><p class="note">Үг бүрийн давталтын түвшнээс хамаарч дараагийн давтах хугацаа автоматаар тооцогдоно.</p></div>
+<div class="panel"><h2>Ангиллын тоо</h2><div id="categoryStats" class="list"></div></div>
+</section>
+<section id="backup" class="view hidden">
+<div class="panel"><h2>Өгөгдөл нөөцлөх</h2><p class="note">Карт, ангилал, дуртай тэмдэглэгээ, давталтын ахиц болон тестийн статистикийг JSON файлд хадгална.</p><div class="actions"><button class="primary" id="exportBtn">⬇ Бүх өгөгдөл татах</button><button id="importBtn">⬆ Нөөц сэргээх</button></div><input type="file" id="fileInput" accept=".json,application/json" hidden><button class="danger wide" id="resetBtn">Бүх өгөгдөл устгах</button><p class="note">Өгөгдөл одоогоор энэ төхөөрөмж, энэ браузерт хадгалагдана. Өөр төхөөрөмжтэй автоматаар синк хийхийн тулд дараа нь cloud database холбох шаардлагатай.</p></div>
+</section>
+</main>
 <script>
 "use strict";
-const STORAGE_KEY = "myEnglishCards_v1";
-let cards = [];
-try {
-  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-  if (Array.isArray(saved)) cards = saved.filter(x =>
-    x && typeof x.english === "string" && typeof x.mongolian === "string"
-  );
-} catch (e) { cards = []; }
-let current = 0;
-let showingAnswer = false;
-
-const $ = id => document.getElementById(id);
-function save() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cards)); }
-  catch (e) { alert("Хадгалах боломжгүй байна. Нөөц файл татаж аваарай."); }
-  render();
+const KEY="myEnglishCards_v1", EXTRA="myEnglishExtras_v2";
+const $=id=>document.getElementById(id);
+let cards=[], extra={reviews:0,known:0,again:0,quizScores:[],daily:{},goal:10};
+let current=0,queue=[],showAnswer=false,editing=null,favOnly=false,dueOnly=false,quiz={items:[],index:0,correct:0,answered:false,seconds:0,timer:null};
+const today=()=>new Date().toISOString().slice(0,10);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function load(){
+ try{let x=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(x))cards=x.filter(c=>c&&typeof c.english==="string"&&typeof c.mongolian==="string").map(c=>({id:c.id||uid(),english:c.english,mongolian:c.mongolian,category:c.category||"Ерөнхий",note:c.note||"",favorite:!!c.favorite,level:Number(c.level)||0,due:c.due||"",last:c.last||""}));}catch(e){cards=[]}
+ try{let x=JSON.parse(localStorage.getItem(EXTRA)||"{}");extra={...extra,...x};}catch(e){}
+ if(!extra.daily||typeof extra.daily!=="object")extra.daily={};if(!Array.isArray(extra.quizScores))extra.quizScores=[];
 }
-function render() {
-  $("total").textContent = "Нийт: " + cards.length + " карт";
-  $("counter").textContent = cards.length ? (current + 1) + " / " + cards.length : "0 / 0";
-  if (!cards.length) {
-    $("word").textContent = "Карт байхгүй";
-    $("meaning").textContent = "";
-    $("hint").textContent = "Эхлээд шинэ карт нэмээрэй";
-    return;
-  }
-  $("word").textContent = cards[current].english;
-  $("meaning").textContent = showingAnswer ? cards[current].mongolian : "";
-  $("meaning").className = showingAnswer ? "answer" : "";
-  $("hint").textContent = showingAnswer ? "Монгол утга" : "Хариуг харахын тулд дар";
-}
-function addCard() {
-  const english = $("english").value.trim();
-  const mongolian = $("mongolian").value.trim();
-  if (!english || !mongolian) {
-    alert("Англи үг болон монгол утгаа хоёуланг нь бичээрэй.");
-    return;
-  }
-  cards.push({english, mongolian});
-  current = cards.length - 1;
-  showingAnswer = false;
-  $("english").value = "";
-  $("mongolian").value = "";
-  save();
-  $("english").focus();
-}
-function flip() {
-  if (!cards.length) return;
-  showingAnswer = !showingAnswer;
-  render();
-}
-function move(step) {
-  if (!cards.length) return;
-  current = (current + step + cards.length) % cards.length;
-  showingAnswer = false;
-  render();
-}
-function deleteCard() {
-  if (!cards.length) return;
-  if (!confirm("Энэ картыг устгах уу?")) return;
-  cards.splice(current, 1);
-  current = Math.max(0, Math.min(current, cards.length - 1));
-  showingAnswer = false;
-  save();
-}
-function exportData() {
-  const blob = new Blob([JSON.stringify(cards, null, 2)], {type:"application/json"});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "my-english-cards.json";
-  a.click();
-  URL.revokeObjectURL(url);
-}
-function importData(file) {
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const data = JSON.parse(reader.result);
-      if (!Array.isArray(data) || !data.every(x =>
-        x && typeof x.english === "string" && typeof x.mongolian === "string"
-      )) throw new Error("Invalid format");
-      cards = cards.concat(data);
-      current = Math.max(0, cards.length - 1);
-      showingAnswer = false;
-      save();
-      alert(data.length + " карт нэмэгдлээ!");
-    } catch (e) { alert("JSON файл буруу байна."); }
-    $("fileInput").value = "";
-  };
-  reader.readAsText(file);
-}
-$("addBtn").addEventListener("click", addCard);
-$("english").addEventListener("keydown", e => { if (e.key === "Enter") $("mongolian").focus(); });
-$("mongolian").addEventListener("keydown", e => { if (e.key === "Enter") addCard(); });
-$("flashcard").addEventListener("click", flip);
-$("flashcard").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
-$("prevBtn").addEventListener("click", () => move(-1));
-$("nextBtn").addEventListener("click", () => move(1));
-$("deleteBtn").addEventListener("click", deleteCard);
-$("exportBtn").addEventListener("click", exportData);
-$("importBtn").addEventListener("click", () => $("fileInput").click());
-$("fileInput").addEventListener("change", e => importData(e.target.files[0]));
-render();
-</script>
-</body>
-</html>
+function save(){try{localStorage.setItem(KEY,JSON.stringify(cards));localStorage.setItem(EXTRA,JSON.stringify(extra));}catch(e){alert("Хадгалах зай хүрэлцэхгүй байна. Нөөц файл татна уу.");}renderAll();}
+function categories(){return [...new Set(cards.map(c=>c.category||"Ерөнхий"))].sort((a,b)=>a.localeCompare(b,"mn"));}
+function populateCats(){let opts=categories();["studyCategory","quizCategory"].forEach(id=>{let el=$(id),v=el.value;el.innerHTML='<option value="all">Бүх ангилал</option>'+opts.map(c=>'<option>'+esc(c)+'</option>').join("");if(opts.includes(v))el.value=v;});$("categoryOptions").innerHTML=opts.map(c=>'<option value="'+esc(c)+'"></option>').join("");}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function due(c){return !c.due||c.due<=today();}
+function filtered(){let cat=$("studyCategory").value,term=$("studySearch").value.trim().toLowerCase();return cards.filter(c=>(cat==="all"||c.category===cat)&&(!term||(c.english+" "+c.mongolian+" "+c.category).toLowerCase().includes(term))&&(!favOnly||c.favorite)&&(!dueOnly||due(c)));}
+function renderCard(){let list=filtered();if(current>=list.length)current=Math.max(0,list.length-1);let c=list[current];$("cardCount").textContent=list.length?(current+1)+" / "+list.length:"0 / 0";$("cardWord").textContent=c?c.english:"Карт байхгүй";$("cardCategory").textContent=c?c.category:"Ерөнхий";$("cardMeaning").textContent=c?c.mongolian:"";$("cardMeaning").classList.toggle("hidden",!c||!showAnswer);$("cardHint").textContent=c?(showAnswer?(c.note||"Монгол утга"):"Хариуг харахын тулд картаа дар"):"Шүүлтүүрээ өөрчлөх эсвэл үг нэмээрэй";$("favoriteBtn").textContent=c?(c.favorite?"★ Дуртай":"☆ Дуртай"):"☆ Дуртай";$("flipBtn").textContent=showAnswer?"Үгийг харах":"Хариу харах";["prevBtn","nextBtn","flipBtn","speakBtn","favoriteBtn","editCurrentBtn","againBtn","knownBtn"].forEach(id=>$(id).disabled=!c);}
+function renderList(){let term=$("manageSearch").value.toLowerCase();let list=cards.filter(c=>(c.english+" "+c.mongolian+" "+c.category).toLowerCase().includes(term));$("wordList").innerHTML=list.length?list.map(c=>'<div class="item"><div class="words"><b>'+esc(c.english)+'</b> — '+esc(c.mongolian)+'<small>'+esc(c.category)+(c.favorite?" · ★ Дуртай":"")+'</small></div><div style="display:flex;gap:5px"><button data-edit="'+c.id+'">✏️</button><button class="danger" data-delete="'+c.id+'">🗑</button></div></div>').join(""):'<p class="muted center">Үг олдсонгүй.</p>';}
+function renderStats(){let learned=cards.filter(c=>c.level>=2).length,reviewed=extra.daily[today()]||0;$("sTotal").textContent=cards.length;$("sLearned").textContent=learned;$("sDue").textContent=cards.filter(due).length;$("sStreak").textContent=reviewed;$("goalText").textContent=reviewed+" / "+extra.goal;$("goalBar").style.width=Math.min(100,reviewed/Math.max(1,extra.goal)*100)+"%";$("dailyGoal").value=extra.goal;$("pReviews").textContent=extra.reviews;$("pKnown").textContent=extra.known;$("pAgain").textContent=extra.again;$("pAverage").textContent=extra.quizScores.length?Math.round(extra.quizScores.reduce((a,b)=>a+b,0)/extra.quizScores.length)+"%":"—";$("categoryStats").innerHTML=categories().map(c=>'<div class="item"><span>'+esc(c)+'</span><b>'+cards.filter(x=>x.category===c).length+'</b></div>').join("")||'<p class="muted">Ангилал алга.</p>';}
+function renderAll(){populateCats();renderCard();renderList();renderStats();}
+function switchTab(name){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("hidden",x.id!==name));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===name));}
+function flip(){if(!filtered().length)return;showAnswer=!showAnswer;renderCard();}
+function move(n){let len=filtered().length;if(!len)return;current=(current+n+len)%len;showAnswer=false;renderCard();}
+function selectedCard(){return filtered()[current];}
+function speak(){let c=selectedCard();if(!c)return;if(!("speechSynthesis"in window)){alert("Энэ браузер дуудлага уншихыг дэмжихгүй байна.");return;}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(c.english);u.lang="en-US";speechSynthesis.speak(u);}
+function review(ok){let c=selectedCard();if(!c)return;c.last=today();c.level=ok?Math.min(6,c.level+1):0;let days=ok?[1,2,4,7,14,30][c.level-1]:0;c.due=ok?new Date(Date.now()+days*86400000).toISOString().slice(0,10):today();extra.reviews++;extra.daily[today()]=(extra.daily[today()]||0)+1;if(ok)extra.known++;else extra.again++;save();showAnswer=false;}
+function resetForm(){editing=null;$("english").value="";$("mongolian").value="";$("category").value="";$("note").value="";$("formTitle").textContent="Шинэ үг нэмэх";$("saveCardBtn").textContent="＋ Карт хадгалах";$("cancelEditBtn").classList.add("hidden");}
+function editCard(id){let c=cards.find(x=>x.id===id);if(!c)return;editing=id;$("english").value=c.english;$("mongolian").value=c.mongolian;$("category").value=c.category;$("note").value=c.note;$("formTitle").textContent="Үг засах";$("saveCardBtn").textContent="Өөрчлөлт хадгалах";$("cancelEditBtn").classList.remove("hidden");switchTab("manage");window.scrollTo({top:0,behavior:"smooth"});}
+function saveForm(){let english=$("english").value.trim(),mongolian=$("mongolian").value.trim();if(!english||!mongolian){alert("Англи үг болон Монгол утгыг бөглөөрэй.");return;}let data={english,mongolian,category:$("category").value.trim()||"Ерөнхий",note:$("note").value.trim()};if(editing){Object.assign(cards.find(c=>c.id===editing),data);}else cards.push({id:uid(),...data,favorite:false,level:0,due:today(),last:""});resetForm();save();switchTab("manage");}
+function deleteCard(id){if(!confirm("Энэ үгийг устгах уу?"))return;cards=cards.filter(c=>c.id!==id);save();}
+function shuffle(){let a=cards.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}let order=a.map(c=>c.id);cards.sort((x,y)=>order.indexOf(x.id)-order.indexOf(y.id));current=0;showAnswer=false;renderCard();}
+function startQuiz(){let cat=$("quizCategory").value,list=cards.filter(c=>cat==="all"||c.category===cat);if(list.length<2){alert("Тест хийхэд дор хаяж 2 үг хэрэгтэй.");return;}list.sort(()=>Math.random()-.5);let amount=$("quizAmount").value==="Бүгд"?list.length:Number($("quizAmount").value);quiz.items=list.slice(0,Math.min(amount,list.length));quiz.index=0;quiz.correct=0;quiz.answered=false;quiz.seconds=Number($("quizTimed").value);$("quizSetup").classList.add("hidden");$("quizResult").classList.add("hidden");$("quizPlay").classList.remove("hidden");if(quiz.timer)clearInterval(quiz.timer);if(quiz.seconds){quiz.timer=setInterval(()=>{quiz.seconds--;$("quizTimer").textContent="Үлдсэн хугацаа: "+quiz.seconds+" сек";if(quiz.seconds<=0){clearInterval(quiz.timer);finishQuiz();}},1000);}showQuestion();}
+function showQuestion(){if(quiz.index>=quiz.items.length){finishQuiz();return;}let c=quiz.items[quiz.index];quiz.answered=false;$("quizMeta").textContent="Асуулт "+(quiz.index+1)+" / "+quiz.items.length;$("quizProgress").style.width=(quiz.index/quiz.items.length*100)+"%";$("quizQuestion").textContent=c.english;$("quizFeedback").textContent="";$("nextQuestion").classList.add("hidden");$("typedAnswer").value="";let typed=$("quizMode").value==="typed";$("typedArea").classList.toggle("hidden",!typed);$("quizAnswers").classList.toggle("hidden",typed);if(!typed){let opts=[c.mongolian];let others=cards.filter(x=>x.id!==c.id);others.sort(()=>Math.random()-.5);others.slice(0,3).forEach(x=>opts.push(x.mongolian));opts.sort(()=>Math.random()-.5);$("quizAnswers").innerHTML=opts.map(v=>'<button class="choice" data-answer="'+esc(v)+'">'+esc(v)+'</button>').join("");} }
+function answerQuiz(value,button){if(quiz.answered)return;quiz.answered=true;let c=quiz.items[quiz.index],ok=value.trim().toLowerCase()===c.mongolian.trim().toLowerCase();if(ok)quiz.correct++;$("quizFeedback").textContent=ok?"Зөв хариуллаа! ✓":"Зөв хариулт: "+c.mongolian;$("quizFeedback").style.color=ok?"#34d399":"#fb7185";if(button){document.querySelectorAll(".choice").forEach(b=>{if(b.dataset.answer===c.mongolian)b.classList.add("correct");else if(b===button)b.classList.add("wrong");});}if($("quizMode").value==="typed")$("checkTyped").disabled=true;$("nextQuestion").classList.remove("hidden");}
+function nextQuiz(){if(!quiz.answered)return;quiz.index++;$("checkTyped").disabled=false;showQuestion();}
+function finishQuiz(){if(quiz.timer)clearInterval(quiz.timer);$("quizPlay").classList.add("hidden");$("quizResult").classList.remove("hidden");let pct=quiz.items.length?Math.round(quiz.correct/quiz.items.length*100):0;$("quizScore").textContent=pct+"%";$("quizSummary").textContent=quiz.correct+" / "+quiz.items.length+" зөв хариулт";if(quiz.items.length){extra.quizScores.push(pct);if(extra.quizScores.length>50)extra.quizScores.shift();save();}}
+function exportData(){let blob=new Blob([JSON.stringify({version:2,cards,extra},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="my-english-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function importData(file){if(!file)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result),incoming=Array.isArray(d)?d:d.cards;if(!Array.isArray(incoming)||!incoming.every(c=>c&&typeof c.english==="string"&&typeof c.mongolian==="string"))throw Error();let replace=confirm("OK = одоогийн үгсийг солих. Cancel = одоогийн үг дээр нэмэх.");cards=replace?[]:cards;incoming.forEach(c=>cards.push({id:uid(),english:c.english,mongolian:c.mongolian,category:c.category||"Ерөнхий",note:c.note||"",favorite:!!c.favorite,level:Number(c.level)||0,due:c.due||today(),last:c.last||""}));if(d.extra)extra={...extra,...d.extra};save();alert(incoming.length+" үг импортлогдлоо.");}catch(e){alert("Нөөц файл буруу форматтай байна.");}$("fileInput").value="";};r.readAsText(file);}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
+$("flashcard").addEventListener("click",flip);$("flashcard").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip();}});
+$("flipBtn").onclick=flip;$("prevBtn").onclick=()=>move(-1);$("nextBtn").onclick=()=>move(1);$("speakBtn").onclick=speak;
+$("favoriteBtn").onclick=()=>{let c=selectedCard();if(c){c.favorite=!c.favorite;save();}};
+$("editCurrentBtn").onclick=()=>{let c=selectedCard();if(c)editCard(c.id);};$("againBtn").onclick=()=>review(false);$("knownBtn").onclick=()=>review(true);
+$("studyCategory").onchange=()=>{current=0;showAnswer=false;renderCard();};$("studySearch").oninput=()=>{current=0;renderCard();};$("shuffleBtn").onclick=shuffle;
+$("dueBtn").onclick=()=>{dueOnly=!dueOnly;$("dueBtn").textContent=dueOnly?"Бүх үг":"⏰ Давтах үгс";current=0;renderCard();};
+$("favOnlyBtn").onclick=()=>{favOnly=!favOnly;$("favOnlyBtn").textContent=favOnly?"Бүх үг":"★ Дуртай";current=0;renderCard();};
+$("saveCardBtn").onclick=saveForm;$("cancelEditBtn").onclick=resetForm;$("manageSearch").oninput=renderList;
+$("wordList").onclick=e=>{let edit=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");if(edit)editCard(edit.dataset.edit);if(del)deleteCard(del.dataset.delete);};
+$("startQuiz").onclick=startQuiz;$("quizAnswers").onclick=e=>{let b=e.target.closest("[data-answer]");if(b)answerQuiz(b.dataset.answer,b);};$("checkTyped").onclick=()=>answerQuiz($("typedAnswer").value,null);$("typedAnswer").onkeydown=e=>{if(e.key==="Enter")$("checkTyped").click();};$("nextQuestion").onclick=nextQuiz;
+$("quitQuiz").onclick=()=>{if(quiz.timer)clearInterval(quiz.timer);$("quizPlay").classList.add("hidden");$("quizSetup").classList.remove("hidden");};$("retryQuiz").onclick=()=>{$("quizResult").classList.add("hidden");$("quizSetup").classList.remove("hidden");};
+$("dailyGoal").onchange=()=>{extra.goal=Math.max(1,Math.min(200,Number($("dailyGoal").value)||10));save();};
+$("exportBtn").onclick=exportData;$("importBtn").onclick=()=>$("fileInput").click();$("fileInput").onchange=e=>importData(e.target.files[0]);
+$("resetBtn").onclick=()=>{if(confirm("Бүх карт, ахиц, статистикийг бүр мөсөн устгах уу?")){cards=[];extra={reviews:0,known:0,again:0,quizScores:[],daily:{},goal:10};save();}};
+$("themeBtn").onclick=()=>{document.body.classList.toggle("light");document.body.style.filter=document.body.classList.contains("light")?"brightness(1.2)":"none";};
+load();renderAll();
+</script></body></html>
