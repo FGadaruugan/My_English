@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>My English Cards</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#101827;color:#f8fafc;font-family:Arial,sans-serif}
+.container{max-width:520px;margin:auto}
+h1{text-align:center;color:#60a5fa;margin:8px 0 22px}
+.panel{background:#1e293b;padding:18px;border-radius:16px;margin-bottom:16px}
+input{width:100%;padding:14px;margin:7px 0;border:1px solid #475569;border-radius:10px;background:#0f172a;color:white;font-size:16px}
+button{padding:12px;border:0;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
+.add{width:100%;background:#3b82f6;color:white;margin-top:8px}
+.card{min-height:190px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;border:1px solid #334155;border-radius:14px;padding:18px}
+.card h2{font-size:30px;overflow-wrap:anywhere;margin:12px 0}
+.card p{color:#94a3b8;margin:4px}
+.answer{color:#4ade80!important;font-size:24px}
+.row{display:flex;gap:10px;margin-top:12px}
+.row button{flex:1;background:#334155;color:white}
+.delete{background:#dc2626!important}
+.tools button{flex:1;background:#334155;color:white}
+.info{text-align:center;color:#94a3b8;font-size:14px}
+@media(max-width:380px){body{padding:12px}.panel{padding:14px}.card h2{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>📚 My English Cards</h1>
+<section class="panel">
+<h3>Шинэ карт нэмэх</h3>
+<input id="english" placeholder="English word" autocomplete="off">
+<input id="mongolian" placeholder="Монгол утга" autocomplete="off">
+<button class="add" id="addBtn">＋ Карт нэмэх</button>
+</section>
+<section class="panel">
+<p class="info" id="counter">0 / 0</p>
+<div class="card" id="flashcard" role="button" tabindex="0" aria-label="Хариуг харуулах">
+<p id="hint">Эхлээд шинэ карт нэмээрэй</p>
+<h2 id="word">Карт байхгүй</h2>
+<p id="meaning"></p>
+</div>
+<div class="row">
+<button id="prevBtn">← Өмнөх</button>
+<button id="nextBtn">Дараах →</button>
+</div>
+<div class="row">
+<button class="delete" id="deleteBtn">🗑 Устгах</button>
+</div>
+</section>
+<section class="panel">
+<h3>Картын нөөц</h3>
+<p class="info" id="total">Нийт: 0 карт</p>
+<div class="row tools">
+<button id="exportBtn">⬇ Нөөцлөх</button>
+<button id="importBtn">⬆ Оруулах</button>
+</div>
+<input type="file" id="fileInput" accept=".json,application/json" hidden>
+<p class="info">Картууд энэ браузер дээр автоматаар хадгалагдана.</p>
+</section>
+</div>
+<script>
+"use strict";
+const STORAGE_KEY = "myEnglishCards_v1";
+let cards = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  if (Array.isArray(saved)) cards = saved.filter(x =>
+    x && typeof x.english === "string" && typeof x.mongolian === "string"
+  );
+} catch (e) { cards = []; }
+let current = 0;
+let showingAnswer = false;
+
+const $ = id => document.getElementById(id);
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cards)); }
+  catch (e) { alert("Хадгалах боломжгүй байна. Нөөц файл татаж аваарай."); }
+  render();
+}
+function render() {
+  $("total").textContent = "Нийт: " + cards.length + " карт";
+  $("counter").textContent = cards.length ? (current + 1) + " / " + cards.length : "0 / 0";
+  if (!cards.length) {
+    $("word").textContent = "Карт байхгүй";
+    $("meaning").textContent = "";
+    $("hint").textContent = "Эхлээд шинэ карт нэмээрэй";
+    return;
+  }
+  $("word").textContent = cards[current].english;
+  $("meaning").textContent = showingAnswer ? cards[current].mongolian : "";
+  $("meaning").className = showingAnswer ? "answer" : "";
+  $("hint").textContent = showingAnswer ? "Монгол утга" : "Хариуг харахын тулд дар";
+}
+function addCard() {
+  const english = $("english").value.trim();
+  const mongolian = $("mongolian").value.trim();
+  if (!english || !mongolian) {
+    alert("Англи үг болон монгол утгаа хоёуланг нь бичээрэй.");
+    return;
+  }
+  cards.push({english, mongolian});
+  current = cards.length - 1;
+  showingAnswer = false;
+  $("english").value = "";
+  $("mongolian").value = "";
+  save();
+  $("english").focus();
+}
+function flip() {
+  if (!cards.length) return;
+  showingAnswer = !showingAnswer;
+  render();
+}
+function move(step) {
+  if (!cards.length) return;
+  current = (current + step + cards.length) % cards.length;
+  showingAnswer = false;
+  render();
+}
+function deleteCard() {
+  if (!cards.length) return;
+  if (!confirm("Энэ картыг устгах уу?")) return;
+  cards.splice(current, 1);
+  current = Math.max(0, Math.min(current, cards.length - 1));
+  showingAnswer = false;
+  save();
+}
+function exportData() {
+  const blob = new Blob([JSON.stringify(cards, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "my-english-cards.json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+function importData(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!Array.isArray(data) || !data.every(x =>
+        x && typeof x.english === "string" && typeof x.mongolian === "string"
+      )) throw new Error("Invalid format");
+      cards = cards.concat(data);
+      current = Math.max(0, cards.length - 1);
+      showingAnswer = false;
+      save();
+      alert(data.length + " карт нэмэгдлээ!");
+    } catch (e) { alert("JSON файл буруу байна."); }
+    $("fileInput").value = "";
+  };
+  reader.readAsText(file);
+}
+$("addBtn").addEventListener("click", addCard);
+$("english").addEventListener("keydown", e => { if (e.key === "Enter") $("mongolian").focus(); });
+$("mongolian").addEventListener("keydown", e => { if (e.key === "Enter") addCard(); });
+$("flashcard").addEventListener("click", flip);
+$("flashcard").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+$("prevBtn").addEventListener("click", () => move(-1));
+$("nextBtn").addEventListener("click", () => move(1));
+$("deleteBtn").addEventListener("click", deleteCard);
+$("exportBtn").addEventListener("click", exportData);
+$("importBtn").addEventListener("click", () => $("fileInput").click());
+$("fileInput").addEventListener("change", e => importData(e.target.files[0]));
+render();
+</script>
+</body>
+</html>
